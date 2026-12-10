@@ -90,22 +90,33 @@ const namaToko = data.config?.toko || "Toko";
         if (categoryCurrent) categoryCurrent.textContent = active?.textContent?.trim() || "Semua kategori";
       }
       function applyCategoryFilter() {
-        const cards = [...document.querySelectorAll(".product-card")];
-        let visible = 0;
-        cards.forEach((card) => {
-          const match = selectedCategory === "all" || card.dataset.kategoriId === selectedCategory || (!card.dataset.kategoriId && card.dataset.kategori === selectedCategory);
-          card.hidden = !match;
-          if (match) visible += 1;
-        });
-        document.querySelectorAll(".category-chip").forEach((button) => {
-          const active = button.dataset.category === selectedCategory;
-          button.classList.toggle("active", active);
-          button.setAttribute("aria-selected", String(active));
-        });
-        const empty = document.getElementById("category-empty");
-        if (empty) empty.hidden = visible > 0 || cards.length === 0;
-        updateCategorySummary();
-      }
+      
+function applyCategoryFilter() {
+  const cards = [...document.querySelectorAll(".product-card")];
+  let visible = 0;
+
+  cards.forEach((card) => {
+    const category = card.dataset.kategori || "Menu";
+    const match =
+      selectedCategory === "all" ||
+      category === selectedCategory;
+
+    card.hidden = !match;
+    if (match) visible++;
+  });
+
+  document.querySelectorAll(".category-chip").forEach((button) => {
+    const active = button.dataset.category === selectedCategory;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+
+  const empty = document.getElementById("category-empty");
+  if (empty) empty.hidden = visible > 0 || cards.length === 0;
+
+  updateCategorySummary();
+}
+
       function bindCategoryFilter() {
         document.querySelectorAll(".category-chip").forEach((button) => button.addEventListener("click", () => {
           selectedCategory = button.dataset.category || "all";
@@ -113,14 +124,39 @@ const namaToko = data.config?.toko || "Toko";
           setCategoryOpen(false);
         }));
       }
-      function renderCategoryFilter(products) {
-        const options = document.getElementById("category-options");
-        if (!options) return;
-        const unique = [...new Map((products || []).filter((p) => p.aktif !== false).map((p) => [p.kategori_id || p.kategori || "Menu", p.kategori || "Menu"])).entries()];
-        options.innerHTML = `<button type="button" class="category-chip ${selectedCategory === "all" ? "active" : ""}" data-category="all" aria-selected="${selectedCategory === "all"}"><span>Semua menu</span><span class="category-radio" aria-hidden="true"></span></button>${unique.map(([id, name]) => `<button type="button" class="category-chip ${selectedCategory === id ? "active" : ""}" data-category="${escapeHtml(id)}" aria-selected="${selectedCategory === id}"><span>${escapeHtml(name)}</span><span class="category-radio" aria-hidden="true"></span></button>`).join("")}`;
-        bindCategoryFilter();
-        applyCategoryFilter();
-      }
+      
+function renderCategoryFilter(products) {
+  const options = document.getElementById("category-options");
+  if (!options) return;
+
+  const unique = [...new Set(
+    (products || [])
+      .filter((p) => p.aktif !== false)
+      .map((p) => p.kategori || "Menu")
+  )];
+
+  options.innerHTML = `
+    <button type="button"
+      class="category-chip ${selectedCategory === "all" ? "active" : ""}"
+      data-category="all"
+      aria-selected="${selectedCategory === "all"}">
+      <span>Semua menu</span>
+      <span class="category-radio" aria-hidden="true"></span>
+    </button>
+    ${unique.map((name) => `
+      <button type="button"
+        class="category-chip ${selectedCategory === name ? "active" : ""}"
+        data-category="${escapeHtml(name)}"
+        aria-selected="${selectedCategory === name}">
+        <span>${escapeHtml(name)}</span>
+        <span class="category-radio" aria-hidden="true"></span>
+      </button>
+    `).join("")}
+  `;
+
+  bindCategoryFilter();
+  applyCategoryFilter();
+}
 
       function updateCartBar() {
         const cart = getCart();
