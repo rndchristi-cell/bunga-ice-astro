@@ -92,10 +92,10 @@ function updateCategorySummary() {
     categoryCurrent.textContent =
       active?.textContent?.trim() || "Semua kategori";
   }
-}
+
 
 function applyCategoryFilter() {
-  const cards = [...document.querySelectorAll(".product-card")];
+  const cards = [...document.querySelectorAll(".product-list .product-card")];
   let visible = 0;
 
   cards.forEach((card) => {
@@ -105,6 +105,12 @@ function applyCategoryFilter() {
       category === selectedCategory;
 
     card.hidden = !match;
+    card.style.setProperty(
+      "display",
+      match ? "flex" : "none",
+      "important"
+    );
+
     if (match) visible++;
   });
 
@@ -119,6 +125,7 @@ function applyCategoryFilter() {
 
   updateCategorySummary();
 }
+
 
 
 function bindCategoryFilter() {
