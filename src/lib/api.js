@@ -16,9 +16,19 @@ export async function getStoreData() {
       const data = await res.json();
       const assetOrigin = new URL(url).origin;
       for (const product of data.produk || []) {
-        product.foto = (product.foto || []).map((photo) => {
-          try { return new URL(photo, assetOrigin).href; } catch { return photo; }
-        });
+        const photos = Array.isArray(product.foto)
+  ? product.foto
+  : typeof product.foto === "string" && product.foto
+    ? [product.foto]
+    : [];
+
+product.foto = photos.map((photo) => {
+  try {
+    return new URL(photo, assetOrigin).href;
+  } catch {
+    return photo;
+  }
+});
       }
       return data;
     } catch (error) {
