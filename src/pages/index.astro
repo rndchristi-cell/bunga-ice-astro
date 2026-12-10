@@ -154,46 +154,221 @@ const namaToko = data.config?.toko || "Toko";
 
         selects.forEach((select) => select.addEventListener("change", updateHargaTampil));
       });
+      
+async function refreshLiveCatalog() {
+  const catalogUrl = import.meta.env.PUBLIC_CATALOG_URL;
+  if (!catalogUrl) return;
 
-      async function refreshLiveCatalog() {
-        const catalogUrl = import.meta.env.PUBLIC_CATALOG_URL;
-        if (!catalogUrl) return;
-        try {
-          const response = await fetch(`${catalogUrl}${catalogUrl.includes("?") ? "&" : "?"}live=${Date.now()}`, { cache: "no-store" });
-          if (!response.ok) return;
-          const data = await response.json();
-          const variantsByProduct = data.varian || {};
-          renderCategoryFilter(data.produk || []);
-          for (const product of data.produk || []) {
-            const card = document.querySelector(`.product-card[data-id="${CSS.escape(product.id)}"]`);
-            if (!card) continue;
-            card.dataset.harga = product.harga;
-            card.dataset.kategoriId = product.kategori_id || "";
-            card.dataset.kategori = product.kategori || "Menu";
-            const price = card.querySelector(".harga");
-            if (price) price.dataset.basePrice = product.harga;
-            const description = card.querySelector(".deskripsi");
-            if (description) description.textContent = product.deskripsi || "";
-            const groups = variantsByProduct[product.id] || {};
-            card.querySelectorAll(".variant-group").forEach((group) => {
-              const select = group.querySelector(".variant-select");
-              const groupOptions = groups[group.dataset.grup] || [];
-              const current = select.value;
-              select.innerHTML = groupOptions.map((option) => `<option value="${option.id_varian}" data-tambah-harga="${option.tambah_harga || 0}" data-nama="${escapeHtml(option.nama_varian)}">${escapeHtml(option.nama_varian)}${Number(option.tambah_harga) > 0 ? ` (+${formatRupiah(option.tambah_harga)})` : ""}</option>`).join("");
-              select.dataset.wajib = groupOptions[0]?.wajib ? "1" : "0";
-              if ([...select.options].some((option) => option.value === current)) select.value = current;
-            });
-            const photos = (product.foto || []).map((photo) => { try { return new URL(photo, new URL(catalogUrl).origin).href; } catch { return photo; } });
-            const carousel = card.querySelector(".photo-carousel");
-            if (carousel && photos.length) {
-              carousel.dataset.fotos = photos.join(",");
-              carousel.querySelector(".photo-track").innerHTML = photos.map((photo, i) => `<img src="${photo}" alt="${escapeHtml(product.nama)}" loading="lazy" class="photo-slide" data-index="${i}" style="display:block;width:100%;height:100%;object-fit:cover;flex:0 0 100%;" />`).join("");
-              carousel.querySelector(".photo-dots").innerHTML = photos.map(() => `<span class="dot"></span>`).join("");
-            }
+  try {
+    const response = await fetch(
+      `${catalogUrl}${catalogUrl.includes("?") ? "&" : "?"}live=${Date.now()}`,
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+    const variantsByProduct = data.varian || {};
+    const products = data.produk || [];
+
+    renderCategoryFilter(products);
+
+    for (const product of products) {
+      let card = document.querySelector(
+        `.product-card[data-id="${CSS.escape(product.id)}"]`
+      );
+
+      const photos = (Array.isArray(product.foto) ? product.foto : [])
+        .filter(Boolean)
+        .map((photo) => {
+          try {
+            return new URL(photo, new URL(catalogUrl).origin).href;
+          } catch {
+            return photo;
           }
-          applyCategoryFilter();
-        } catch (error) { console.warn("Katalog live gagal dimuat", error); }
+        });
+
+      const groups = variantsByProduct[product.id] || {};
+
+      // Buat kartu baru jika produk belum ada di HTML awal.
+      if (!card) {
+        const categoryId = product.kategori_id || product.kategori || "Menu";
+
+        const photoHtml = photos.length
+          ? `<div class="photo-carousel" data-fotos="${escapeHtml(photos.join(","))}">
+              <div class="photo-track">
+                ${photos.map((photo, i) => `
+                  <img src="${escapeHtml(photo)}"
+                    alt="${escapeHtml(product.nama)}"
+                    loading="lazy"
+                    class="photo-slide"
+                    data-index="${i}"
+                    style="display:block;width:100%;height:100%;object-fit:cover;flex:0 0 100%;" />
+                `).join("")}
+              </div>
+              ${photos.length > 1
+                ? `<div class="photo-dots">${photos.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}"></span>`).join("")}</div>`
+                : ""}
+            </div>`
+          : `<div class="no-photo">Foto belum ada</div>`;
+
+        const variantHtml = Object.entries(groups).map(([groupName, options]) => {
+          const required = Boolean(options[0]?.wajib);
+
+          return `
+            <div class="variant-group"
+              data-produk="${escapeHtml(product.id)}"
+              data-grup="${escapeHtml(groupName)}">
+              <label class="variant-label">
+                ${escapeHtml(groupName)}
+                ${required ? '<span class="required" title="Wajib dipilih">*</span>' : ""}
+              </label>
+              <select class="variant-select" data-wajib="${required ? "1" : "0"}">
+                ${!required ? '<option value="">— Pilih (opsional) —</option>' : ""}
+                ${options.map(option => `
+                  <option value="${escapeHtml(option.id_varian)}"
+                    data-tambah-harga="${Number(option.tambah_harga || 0)}"
+                    data-nama="${escapeHtml(option.nama_varian)}">
+                    ${escapeHtml(option.nama_varian)}
+                    ${Number(option.tambah_harga) > 0
+                      ? ` (+${formatRupiah(option.tambah_harga)})`
+                      : ""}
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+          `;
+        }).join("");
+
+        card = document.createElement("article");
+        card.className = "product-card";
+        card.dataset.id = product.id;
+        card.dataset.harga = product.harga;
+        card.dataset.foto = photos[0] || "";
+        card.dataset.kategoriId = categoryId;
+        card.dataset.kategori = product.kategori || "Menu";
+
+        card.innerHTML = `
+          ${photoHtml}
+          <h3>${escapeHtml(product.nama)}</h3>
+          ${product.deskripsi
+            ? `<p class="deskripsi">${escapeHtml(product.deskripsi)}</p>`
+            : ""}
+          <p class="harga">${formatRupiah(product.harga)}</p>
+          ${variantHtml}
+          <button class="btn-order"
+            data-id="${escapeHtml(product.id)}"
+            data-nama="${escapeHtml(product.nama)}">
+            + Keranjang
+          </button>
+        `;
+
+        document.querySelector(".product-list")?.appendChild(card);
+
+        // Aktifkan perubahan harga varian.
+        card.querySelectorAll(".variant-select").forEach(select => {
+          select.addEventListener("change", () => {
+            let extra = 0;
+
+            card.querySelectorAll(".variant-select").forEach(item => {
+              extra += Number(item.selectedOptions[0]?.dataset.tambahHarga || 0);
+            });
+
+            card.querySelector(".harga").textContent =
+              formatRupiah(Number(card.dataset.harga) + extra);
+          });
+        });
+
+        // Aktifkan indikator foto untuk kartu baru.
+        const track = card.querySelector(".photo-track");
+        const dots = card.querySelectorAll(".photo-dots .dot");
+
+        if (track && dots.length) {
+          track.addEventListener("scroll", () => {
+            const index = Math.round(track.scrollLeft / track.clientWidth);
+            dots.forEach((dot, i) => {
+              dot.classList.toggle("active", i === index);
+            });
+          });
+        }
+
+        continue;
       }
+
+      // Perbarui kartu produk yang sudah ada.
+      card.dataset.harga = product.harga;
+      card.dataset.kategoriId = product.kategori_id || product.kategori || "Menu";
+      card.dataset.kategori = product.kategori || "Menu";
+      card.dataset.foto = photos[0] || "";
+
+      const price = card.querySelector(".harga");
+      if (price) price.textContent = formatRupiah(product.harga);
+
+      const description = card.querySelector(".deskripsi");
+      if (description) description.textContent = product.deskripsi || "";
+
+      card.querySelectorAll(".variant-group").forEach(group => {
+        const select = group.querySelector(".variant-select");
+        const groupOptions = groups[group.dataset.grup] || [];
+        if (!select) return;
+
+        const current = select.value;
+
+        select.innerHTML = `
+          ${!groupOptions[0]?.wajib
+            ? '<option value="">— Pilih (opsional) —</option>'
+            : ""}
+          ${groupOptions.map(option => `
+            <option value="${escapeHtml(option.id_varian)}"
+              data-tambah-harga="${Number(option.tambah_harga || 0)}"
+              data-nama="${escapeHtml(option.nama_varian)}">
+              ${escapeHtml(option.nama_varian)}
+              ${Number(option.tambah_harga) > 0
+                ? ` (+${formatRupiah(option.tambah_harga)})`
+                : ""}
+            </option>
+          `).join("")}
+        `;
+
+        select.dataset.wajib = groupOptions[0]?.wajib ? "1" : "0";
+
+        if ([...select.options].some(option => option.value === current)) {
+          select.value = current;
+        }
+      });
+
+      const carousel = card.querySelector(".photo-carousel");
+
+      if (carousel && photos.length) {
+        carousel.dataset.fotos = photos.join(",");
+
+        const track = carousel.querySelector(".photo-track");
+        if (track) {
+          track.innerHTML = photos.map((photo, i) => `
+            <img src="${escapeHtml(photo)}"
+              alt="${escapeHtml(product.nama)}"
+              loading="lazy"
+              class="photo-slide"
+              data-index="${i}"
+              style="display:block;width:100%;height:100%;object-fit:cover;flex:0 0 100%;" />
+          `).join("");
+        }
+
+        const dots = carousel.querySelector(".photo-dots");
+        if (dots) {
+          dots.innerHTML = photos.length > 1
+            ? photos.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}"></span>`).join("")
+            : "";
+        }
+      }
+    }
+
+    applyCategoryFilter();
+
+  } catch (error) {
+    console.warn("Katalog live gagal dimuat", error);
+  }
+}
 
       categoryToggle?.addEventListener("click", () => setCategoryOpen(categoryFilter?.hidden));
       document.getElementById("category-close")?.addEventListener("click", () => setCategoryOpen(false));
@@ -287,52 +462,74 @@ const namaToko = data.config?.toko || "Toko";
         lightboxImg.src = currentFotos[currentIndex];
       });
 
-      document.querySelectorAll(".btn-order").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const card = btn.closest(".product-card");
-const produkId = card.dataset.id;
-const namaProduk = btn.dataset.nama;
-const hargaDasar = Number(card.dataset.harga);
-const foto = card.dataset.foto || "";
+      
+document.addEventListener("click", (event) => {
+  const btn = event.target.closest?.(".btn-order");
+  if (!btn) return;
 
-          const groups = card.querySelectorAll(".variant-group");
-          const varianTerpilih = [];
-          let adaBelumLengkap = false;
+  const card = btn.closest(".product-card");
+  if (!card) return;
 
-          groups.forEach((group) => {
-            const select = group.querySelector("select");
-            const wajib = select.dataset.wajib === "1";
-            if (wajib && !select.value) {
-              adaBelumLengkap = true;
-              return;
-            }
-            if (select.value) {
-              const opt = select.selectedOptions[0];
-              varianTerpilih.push({
-                grup: group.dataset.grup,
-                id_varian: select.value,
-                nama_varian: opt.dataset.nama,
-                tambah_harga: Number(opt.dataset.tambahHarga || 0),
-              });
-            }
-          });
+  const produkId = card.dataset.id;
+  const namaProduk = btn.dataset.nama;
+  const hargaDasar = Number(card.dataset.harga);
+  const foto = card.dataset.foto || "";
 
-          if (adaBelumLengkap) {
-            alert("Lengkapi dulu semua pilihan yang wajib (*) ya!");
-            return;
-          }
+  const groups = card.querySelectorAll(".variant-group");
+  const varianTerpilih = [];
+  let adaBelumLengkap = false;
 
-          const tambahHargaTotal = varianTerpilih.reduce((sum, v) => sum + v.tambah_harga, 0);
-          const hargaSatuan = hargaDasar + tambahHargaTotal;
+  groups.forEach((group) => {
+    const select = group.querySelector(".variant-select");
+    if (!select) return;
 
-          addToCart({ produkId, namaProduk, hargaSatuan, varianTerpilih, qty: 1, foto });
-          updateCartBar();
+    const wajib = select.dataset.wajib === "1";
 
-          const label = btn.textContent;
-          btn.textContent = "✓ Ditambahkan";
-          setTimeout(() => (btn.textContent = label), 1000);
-        });
+    if (wajib && !select.value) {
+      adaBelumLengkap = true;
+      return;
+    }
+
+    if (select.value) {
+      const opt = select.selectedOptions[0];
+
+      varianTerpilih.push({
+        grup: group.dataset.grup,
+        id_varian: select.value,
+        nama_varian: opt.dataset.nama,
+        tambah_harga: Number(opt.dataset.tambahHarga || 0),
       });
+    }
+  });
+
+  if (adaBelumLengkap) {
+    alert("Lengkapi dulu semua pilihan yang wajib (*) ya!");
+    return;
+  }
+
+  const tambahHargaTotal = varianTerpilih.reduce(
+    (sum, v) => sum + v.tambah_harga,
+    0
+  );
+
+  const hargaSatuan = hargaDasar + tambahHargaTotal;
+
+  addToCart({
+    produkId,
+    namaProduk,
+    hargaSatuan,
+    varianTerpilih,
+    qty: 1,
+    foto,
+  });
+
+  updateCartBar();
+
+  const label = btn.textContent;
+  btn.textContent = "✓ Ditambahkan";
+  setTimeout(() => (btn.textContent = label), 1000);
+});
+
 
       window.addEventListener("cart-updated", updateCartBar);
       updateCartBar();
