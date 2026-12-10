@@ -85,18 +85,21 @@ const namaToko = data.config?.toko || "Toko";
         categoryToggle.setAttribute("aria-expanded", String(open));
         categoryToggle.classList.toggle("is-open", open);
       }
-      function updateCategorySummary() {
-        const active = document.querySelector(".category-chip.active");
-        if (categoryCurrent) categoryCurrent.textContent = active?.textContent?.trim() || "Semua kategori";
-      }
-      function applyCategoryFilter() {
       
+function updateCategorySummary() {
+  const active = document.querySelector(".category-chip.active");
+  if (categoryCurrent) {
+    categoryCurrent.textContent =
+      active?.textContent?.trim() || "Semua kategori";
+  }
+}
+
 function applyCategoryFilter() {
   const cards = [...document.querySelectorAll(".product-card")];
   let visible = 0;
 
   cards.forEach((card) => {
-    const category = card.dataset.kategori || "Menu";
+    const category = (card.dataset.kategori || "Menu").trim();
     const match =
       selectedCategory === "all" ||
       category === selectedCategory;
@@ -117,14 +120,16 @@ function applyCategoryFilter() {
   updateCategorySummary();
 }
 
-      function bindCategoryFilter() {
-        document.querySelectorAll(".category-chip").forEach((button) => button.addEventListener("click", () => {
-          selectedCategory = button.dataset.category || "all";
-          applyCategoryFilter();
-          setCategoryOpen(false);
-        }));
-      }
-      
+function bindCategoryFilter() {
+  document.querySelectorAll(".category-chip").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedCategory = button.dataset.category || "all";
+      applyCategoryFilter();
+      setCategoryOpen(false);
+    });
+  });
+}
+
 function renderCategoryFilter(products) {
   const options = document.getElementById("category-options");
   if (!options) return;
@@ -132,7 +137,7 @@ function renderCategoryFilter(products) {
   const unique = [...new Set(
     (products || [])
       .filter((p) => p.aktif !== false)
-      .map((p) => p.kategori || "Menu")
+      .map((p) => (p.kategori || "Menu").trim())
   )];
 
   options.innerHTML = `
@@ -157,6 +162,7 @@ function renderCategoryFilter(products) {
   bindCategoryFilter();
   applyCategoryFilter();
 }
+
 
       function updateCartBar() {
         const cart = getCart();
