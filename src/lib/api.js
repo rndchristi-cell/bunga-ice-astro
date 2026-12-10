@@ -1,23 +1,46 @@
 // src/lib/api.js
 export async function getStoreData() {
-  const GAS_URL = import.meta.env.PUBLIC_GAS_URL;
+  const catalogUrl = import.meta.env.PUBLIC_CATALOG_URL;
+  const gasUrl = import.meta.env.PUBLIC_GAS_URL;
+  const urls = [catalogUrl, gasUrl].filter(Boolean);
 
-  if (!GAS_URL) {
-    throw new Error(
-      "PUBLIC_GAS_URL belum di-set. Tambahin di .env atau environment variable Cloudflare Pages."
-    );
+  if (urls.length === 0) {
+    throw new Error("PUBLIC_CATALOG_URL atau PUBLIC_GAS_URL belum di-set.");
   }
 
-  const res = await fetch(GAS_URL);
-  if (!res.ok) {
-    throw new Error(`Gagal fetch data dari GAS: ${res.status} ${res.statusText}`);
+  let lastError;
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      const data = await res.json();
+      const assetOrigin = new URL(url).origin;
+      for (const product of data.produk || []) {
+        const photos = Array.isArray(product.foto)
+  ? product.foto
+  : typeof product.foto === "string" && product.foto
+    ? [product.foto]
+    : [];
+
+product.foto = photos.map((photo) => {
+  try {
+    return new URL(photo, assetOrigin).href;
+  } catch {
+    return photo;
+  }
+});
+      }
+      return data;
+    } catch (error) {
+      lastError = error;
+    }
   }
 
-  const data = await res.json();
-  return data;
+  throw new Error(`Gagal fetch katalog dari semua sumber: ${lastError?.message || "unknown error"}`);
 }
 
 export function groupVarianByProduk(varianList) {
+  if (!Array.isArray(varianList)) return varianList || {};
   const grouped = {};
   for (const v of varianList) {
     if (!v.aktif) continue;
