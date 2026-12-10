@@ -120,15 +120,26 @@ function applyCategoryFilter() {
   updateCategorySummary();
 }
 
+
 function bindCategoryFilter() {
-  document.querySelectorAll(".category-chip").forEach((button) => {
-    button.addEventListener("click", () => {
-      selectedCategory = button.dataset.category || "all";
-      applyCategoryFilter();
-      setCategoryOpen(false);
-    });
+  if (!categoryOptions) return;
+
+  if (categoryOptions.dataset.listenerReady === "true") return;
+
+  categoryOptions.dataset.listenerReady = "true";
+
+  categoryOptions.addEventListener("click", (event) => {
+    const button = event.target.closest(".category-chip");
+
+    if (!button || !categoryOptions.contains(button)) return;
+
+    selectedCategory = button.dataset.category || "all";
+
+    applyCategoryFilter();
+    setCategoryOpen(false);
   });
 }
+
 
 function renderCategoryFilter(products) {
   const options = document.getElementById("category-options");
