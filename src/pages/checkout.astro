@@ -316,7 +316,7 @@ document.getElementById("btn-konfirmasi").addEventListener("click", async () => 
       // Order sudah tersimpan, jangan membuat order baru.
       document.getElementById("order-code-display").textContent = orderCode;
       document.getElementById("qris-status").textContent =
-        "QR belum berhasil dibuat. Simpan kode pesanan dan hubungi admin.";
+  "QR GAGAL: " + (err.message || "Kesalahan tidak diketahui");
 
       document.getElementById("checkout-content").style.display = "none";
       document.getElementById("order-done").style.display = "block";
