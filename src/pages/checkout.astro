@@ -68,17 +68,11 @@ import "../styles/theme.css";
       </section>
 
       <section class="card-section">
-        <h2>Pembayaran (QRIS)</h2>
-        <div class="qris-wrapper">
-          <img src="/qris-bunga-ice.png" alt="QRIS Bunga Ice and Snack" class="qris-img" />
-        </div>
-        <a href="/qris-bunga-ice.png" download="QRIS-Bunga-Ice.png" class="btn-download">
-          ⬇️ Simpan QRIS
-        </a>
-        <p class="bayar-note">
-          Scan QRIS di atas dari aplikasi bank/e-wallet kamu, atau simpan/screenshot gambar QRIS-nya dulu kalau mau scan dari HP lain.
-        </p>
-      </section>
+  <h2>Pembayaran QRIS</h2>
+  <p class="bayar-note">
+    QR pembayaran akan dibuat setelah pesanan dikonfirmasi.
+  </p>
+</section>
 
       <div class="action-buttons">
         <button id="btn-batal" class="btn-secondary">Batalkan Pesanan</button>
@@ -90,6 +84,21 @@ import "../styles/theme.css";
       <p class="done-title">✅ Pesanan Dibuat!</p>
       <p>Kode Pesanan kamu:</p>
       <div class="order-code-row">
+     <div id="qris-payment-panel" class="card-section">
+  <h2>Scan QRIS untuk Membayar</h2>
+
+  <div class="qris-wrapper">
+    <div id="qris-code"></div>
+  </div>
+
+  <p>Total pembayaran:</p>
+  <h2 id="qris-amount">Rp0</h2>
+
+  <p id="qris-expiry" class="bayar-note"></p>
+  <p id="qris-status" class="bayar-note">
+    Menunggu pembayaran...
+  </p>
+</div>
         <p class="order-code" id="order-code-display"></p>
         <button id="btn-copy-kode" class="btn-copy">📋 Copy</button>
       </div>
@@ -105,7 +114,7 @@ import "../styles/theme.css";
 </a>
       <a href="/" class="btn-secondary-link">Kembali ke Beranda</a>
     </div>
-
+<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
       import { getCart, getCartTotal, clearCart } from "../lib/cart.js";
 
@@ -235,27 +244,88 @@ document.getElementById("btn-konfirmasi").addEventListener("click", async () => 
   btnKonfirmasi.disabled = true;
   btnKonfirmasi.textContent = "Memproses...";
 
+  let orderSaved = false;
+
   try {
     const orderApi = import.meta.env.PUBLIC_ORDER_API_URL || "https://bunga-ice-worker.rendychristi.workers.dev";
+
+    // Simpan pesanan ke database
     const res = await fetch(orderApi, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(order),
     });
 
-    if (!res.ok) throw new Error("Gagal kirim order");
+    if (!res.ok) throw new Error("Gagal menyimpan pesanan");
+    orderSaved = true;
 
+    // Minta QRIS dinamis ke QRISLY
+    btnKonfirmasi.textContent = "Membuat QR pembayaran...";
+
+    const paymentRes = await fetch(`${orderApi}/api/payment/create`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderCode }),
+    });
+
+    const payment = await paymentRes.json();
+
+    if (!paymentRes.ok || !payment.success || !payment.data) {
+      throw new Error(payment.error || "QR pembayaran gagal dibuat");
+    }
+
+    const qris = payment.data;
+
+    // Tampilkan kode pesanan
     document.getElementById("order-code-display").textContent = orderCode;
 
-const waText = encodeURIComponent(`ini bukti kode order ${orderCode}`);
-document.getElementById("link-wa").href = `https://wa.me/6283893344664?text=${waText}`;
+    // Tampilkan QR Code
+    const qrContainer = document.getElementById("qris-code");
+    qrContainer.innerHTML = "";
+
+    new QRCode(qrContainer, {
+      text: qris.qris_string,
+      width: 240,
+      height: 240,
+      correctLevel: QRCode.CorrectLevel.M,
+    });
+
+    // Tampilkan nominal dan masa berlaku
+    document.getElementById("qris-amount").textContent =
+      formatRupiah(qris.amount);
+
+    document.getElementById("qris-expiry").textContent =
+      `Berlaku sampai: ${qris.expiry_time}`;
+
+    document.getElementById("qris-status").textContent =
+      "Menunggu pembayaran...";
+
+    const waText = encodeURIComponent(`ini bukti kode order ${orderCode}`);
+    document.getElementById("link-wa").href =
+      `https://wa.me/6283893344664?text=${waText}`;
+
     document.getElementById("checkout-content").style.display = "none";
     document.getElementById("order-done").style.display = "block";
+
     clearCart();
+
   } catch (err) {
-    alert("Gagal memproses pesanan. Coba lagi ya, atau hubungi kami langsung.");
-    btnKonfirmasi.disabled = false;
-    btnKonfirmasi.textContent = "Konfirmasi Pesanan";
+    console.error(err);
+
+    if (orderSaved) {
+      // Order sudah tersimpan, jangan membuat order baru.
+      document.getElementById("order-code-display").textContent = orderCode;
+      document.getElementById("qris-status").textContent =
+        "QR belum berhasil dibuat. Simpan kode pesanan dan hubungi admin.";
+
+      document.getElementById("checkout-content").style.display = "none";
+      document.getElementById("order-done").style.display = "block";
+      clearCart();
+    } else {
+      alert("Gagal menyimpan pesanan. Coba lagi ya.");
+      btnKonfirmasi.disabled = false;
+      btnKonfirmasi.textContent = "Konfirmasi Pesanan";
+    }
   }
 });
 
