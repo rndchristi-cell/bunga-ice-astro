@@ -661,7 +661,9 @@ document.addEventListener("click", (event) => {
   border: 5px solid var(--accent);
 }
 
-  .product-card[hidden] { display: none; }
+ .product-list .product-card[hidden] {
+  display: none !important;
+}
   
 /* Samakan tampilan kartu produk dinamis dengan kartu asli */
 .product-list .product-card {
