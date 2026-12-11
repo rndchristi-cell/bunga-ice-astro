@@ -1,0 +1,111 @@
+
+---
+const pages = {
+  "cara-belanja": "Cara Belanja",
+  "faq": "FAQ",
+  "pembayaran": "Pembayaran",
+  "pengambilan-pengiriman": "Pengambilan & Pengiriman",
+  "syarat-ketentuan": "Syarat & Ketentuan",
+  "kebijakan-pembatalan": "Kebijakan Pembatalan",
+  "kebijakan-privasi": "Kebijakan Privasi",
+};
+
+export function getStaticPaths() {
+  return Object.keys(pages).map((slug) => ({
+    params: { slug },
+    props: { title: pages[slug] },
+  }));
+}
+
+const { title } = Astro.props;
+---
+
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title} - Bunga Ice and Snack</title>
+  </head>
+
+  <body>
+    <main class="info-page">
+      <a href="/" class="back-link">← Kembali ke Beranda</a>
+
+      <header>
+        <h1>{title}</h1>
+        <p>Informasi Bunga Ice and Snack</p>
+      </header>
+
+      <article class="info-card">
+        <p>Lorem ipsum kolor si mamat 🤣</p>
+      </article>
+
+      <footer>
+        <a href="/">Beranda</a>
+        <span>•</span>
+        <a href="/#informasi">Informasi lainnya</a>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    padding: 1rem;
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-family: system-ui, sans-serif;
+  }
+
+  .info-page {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin: 0.5rem 0 1.5rem;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  header {
+    margin-bottom: 1.25rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .info-card {
+    min-height: 180px;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-bg);
+    line-height: 1.7;
+  }
+
+  footer {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 2rem;
+    font-size: 0.8rem;
+  }
+
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>
