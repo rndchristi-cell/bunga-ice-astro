@@ -1,16 +1,16 @@
 
 ---
-const pages = {
-  "cara-belanja": "Cara Belanja",
-  "faq": "FAQ",
-  "pembayaran": "Pembayaran",
-  "pengambilan-pengiriman": "Pengambilan & Pengiriman",
-  "syarat-ketentuan": "Syarat & Ketentuan",
-  "kebijakan-pembatalan": "Kebijakan Pembatalan",
-  "kebijakan-privasi": "Kebijakan Privasi",
-};
-
 export function getStaticPaths() {
+  const pages = {
+    "cara-belanja": "Cara Belanja",
+    "faq": "FAQ",
+    "pembayaran": "Pembayaran",
+    "pengambilan-pengiriman": "Pengambilan & Pengiriman",
+    "syarat-ketentuan": "Syarat & Ketentuan",
+    "kebijakan-pembatalan": "Kebijakan Pembatalan",
+    "kebijakan-privasi": "Kebijakan Privasi",
+  };
+
   return Object.keys(pages).map((slug) => ({
     params: { slug },
     props: { title: pages[slug] },
