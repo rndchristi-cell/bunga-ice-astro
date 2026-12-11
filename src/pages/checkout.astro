@@ -99,6 +99,7 @@ import "../styles/theme.css";
     Menunggu pembayaran...
   </p>
 </div>
+        <p id="payment-error" class="done-note" style="display:none;"></p>
         <p class="order-code" id="order-code-display"></p>
         <button id="btn-copy-kode" class="btn-copy">📋 Copy</button>
       </div>
@@ -221,6 +222,14 @@ document.getElementById("btn-batal").addEventListener("click", () => {
 
 document.getElementById("btn-konfirmasi").addEventListener("click", async () => {
   const cart = getCart();
+  const total = getCartTotal(cart);
+
+  if (!cart.length || !Number.isFinite(total) || total <= 0) {
+    alert("Total pesanan tidak valid. Silakan kembali ke keranjang dan pilih menu terlebih dahulu.");
+    render();
+    return;
+  }
+
   const ambil = document.querySelector('input[name="ambil"]:checked').value;
   const jamAmbil = document.getElementById("jam-ambil").value;
   const catatan = document.getElementById("catatan").value.trim();
@@ -236,7 +245,7 @@ document.getElementById("btn-konfirmasi").addEventListener("click", async () => 
     namaPemesan,
     noHp,
     items: cart,
-    total: getCartTotal(cart),
+    total,
     createdAt: new Date().toISOString(),
   };
 
@@ -314,9 +323,12 @@ document.getElementById("btn-konfirmasi").addEventListener("click", async () => 
 
     if (orderSaved) {
       // Order sudah tersimpan, jangan membuat order baru.
+      const qrisPanel = document.getElementById("qris-payment-panel");
+      const paymentError = document.getElementById("payment-error");
+      qrisPanel.style.display = "none";
+      paymentError.textContent = `Pembayaran QRIS belum tersedia untuk order ini. ${err.message || "Silakan hubungi admin."}`;
+      paymentError.style.display = "block";
       document.getElementById("order-code-display").textContent = orderCode;
-      document.getElementById("qris-status").textContent =
-  "QR GAGAL: " + (err.message || "Kesalahan tidak diketahui");
 
       document.getElementById("checkout-content").style.display = "none";
       document.getElementById("order-done").style.display = "block";
