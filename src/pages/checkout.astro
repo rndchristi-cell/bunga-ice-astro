@@ -247,7 +247,7 @@ document.getElementById("btn-konfirmasi").addEventListener("click", async () => 
   let orderSaved = false;
 
   try {
-    const orderApi = import.meta.env.PUBLIC_ORDER_API_URL || "https://bunga-ice-worker.rendychristi.workers.dev";
+    const orderApi = "https://bunga-ice-worker.rendychristi.workers.dev";
 
     // Simpan pesanan ke database
     const res = await fetch(orderApi, {

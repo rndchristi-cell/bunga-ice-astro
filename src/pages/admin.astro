@@ -25,7 +25,7 @@ import "../styles/theme.css";
 	</section></main>
 <script>
 import html2canvas from "html2canvas";
-const API = import.meta.env.PUBLIC_ADMIN_API_URL || "https://bunga-ice-worker.rendychristi.workers.dev";
+const API = "https://bunga-ice-worker.rendychristi.workers.dev";
 let auth=sessionStorage.getItem("bungaice_admin_auth")||"", products=[], categories=[], receiptContext=null;
 const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 function status(msg,error=false){const e=$("status");e.hidden=false;e.textContent=msg;e.className=`status ${error?"error":"success"}`;}
