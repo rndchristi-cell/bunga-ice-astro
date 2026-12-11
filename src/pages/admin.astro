@@ -61,7 +61,42 @@ async function shareReceipt(){const orderId=$("share-receipt")?.dataset.orderId;
 async function loadOrders(){const date=$("order-date").value||jakartaToday(),f=$("order-filter").value,params=new URLSearchParams({date});if(f)params.set("status",f);const d=await req(`/api/admin/orders?${params}`);$("order-list").innerHTML=(d.orders||[]).map(o=>`<article class="order-card"><div><strong>${esc(o.order_code)}</strong><span class="pill">${esc(o.status)}</span></div><p>${esc(o.customer_name||"Tanpa nama")} · ${esc(o.pickup_day)} ${esc(o.pickup_time)}</p><strong>Rp${Number(o.total).toLocaleString("id-ID")}</strong><button type="button" class="secondary" data-order-detail="${o.id}" aria-expanded="false">Lihat detail</button><div class="order-detail" data-detail-for="${o.id}" hidden></div><label>Status<select data-order-status="${o.id}">${["menunggu_bukti","diterima","selesai","masalah","dibatalkan"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></label></article>`).join("")||`<p class="muted">Tidak ada order pada ${formatDateLabel(date)}.</p>`;document.querySelectorAll("[data-order-status]").forEach(s=>s.onchange=async()=>{await req(`/api/admin/orders/${s.dataset.orderStatus}/status`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:s.value})});status("Status order diperbarui.");});document.querySelectorAll("[data-order-detail]").forEach(b=>b.onclick=async()=>{const orderId=b.dataset.orderDetail,box=document.querySelector(`[data-detail-for="${orderId}"]`);if(!box.hidden){box.hidden=true;box.style.display="none";b.textContent="Lihat detail";b.setAttribute("aria-expanded","false");return;}if(box.dataset.loading==="1")return;box.dataset.loading="1";b.disabled=true;const d=await req(`/api/admin/orders/${orderId}`);const note=String(d.order?.note??d.order?.catatan??"").trim();box.innerHTML=(d.items||[]).map(i=>{const variants=receiptVariants(i);return `<div class="detail-line"><span>${esc(i.product_name_snapshot)} × ${i.quantity}${variants.length?`<small>Varian: ${esc(variants.join(", "))}</small>`:""}</span><strong>${receiptCurrency(i.subtotal)}</strong></div>`}).join("")||`<span class="muted">Tidak ada item.</span>`;if(note)box.innerHTML+=`<div class="order-note"><span>Catatan pembeli</span><p>${esc(note)}</p></div>`;box.innerHTML+=`<div class="receipt-inline-actions"><button type="button" class="secondary" data-open-receipt="${orderId}">Lihat struk digital</button></div>`;box.hidden=false;box.style.display="";b.disabled=false;delete box.dataset.loading;b.textContent="Tutup detail";b.setAttribute("aria-expanded","true");box.querySelector("[data-open-receipt]").onclick=()=>openReceipt(orderId);});}
 async function loadSummary(){const from=$("summary-from").value,to=$("summary-to").value;if(!from||!to)return status("Pilih tanggal awal dan akhir rekap.",true);if(from>to)return status("Tanggal awal tidak boleh melewati tanggal akhir.",true);const d=await req(`/api/admin/orders/summary?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),t=d.totals||{};$("summary-overview").innerHTML=`<div class="summary-cards"><div><span>Total order</span><strong>${Number(t.order_count||0)}</strong></div><div><span>Omzet tercatat</span><strong>Rp${Number(t.total||0).toLocaleString("id-ID")}</strong></div><div><span>Selesai</span><strong>${Number(t.completed_count||0)}</strong></div><div><span>Dibatalkan</span><strong>${Number(t.cancelled_count||0)}</strong></div></div>`;$("summary-days").innerHTML=`<div class="summary-table"><div class="summary-table-head"><span>Tanggal</span><span>Order</span><span>Omzet</span></div>${(d.days||[]).map(day=>`<div class="summary-table-row"><strong>${formatDateLabel(day.order_date)}</strong><span>${Number(day.order_count||0)} order</span><strong>Rp${Number(day.total||0).toLocaleString("id-ID")}</strong></div>`).join("")||`<p class="muted">Belum ada order pada periode ini.</p>`}</div>`;}
 async function loadSettings(){const d=await req("/api/admin/settings"),m=Object.fromEntries((d.settings||[]).map(x=>[x.key,x.value]));$("settings-form").innerHTML=["store_name","whatsapp_number","qris_asset_key"].map(k=>`<label>${k}<input data-setting="${k}" value="${esc(m[k]||"")}"/></label>`).join("");}
-async function loadAll(){try{if(!auth)return;$("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;setDateDefaults();await loadCategories();await loadProducts();await loadVariants();await loadOrders();await loadSummary();await loadSettings();}catch(x){if(x.message==="AUTH"){auth="";localStorage.removeItem("bungaice_admin_auth");$("login").hidden=false;$("app").hidden=true;$("logout").hidden=true;status("Login tidak valid.",true);}else status(x.message,true);}}
+
+async function loadAll(){
+  try{
+    if(!auth){
+      $("login").hidden=false;
+      $("app").hidden=true;
+      $("logout").hidden=true;
+      return;
+    }
+
+    $("login").hidden=true;
+    $("app").hidden=false;
+    $("logout").hidden=false;
+
+    setDateDefaults();
+    await loadCategories();
+    await loadProducts();
+    await loadVariants();
+    await loadOrders();
+    await loadSummary();
+    await loadSettings();
+
+  }catch(x){
+    if(x.message==="AUTH"){
+      auth="";
+      localStorage.removeItem("bungaice_admin_auth");
+      $("login").hidden=false;
+      $("app").hidden=true;
+      $("logout").hidden=true;
+      status("Sesi login tidak valid atau sudah berakhir. Silakan login kembali.",true);
+    }else{
+      status(x.message,true);
+    }
+  }
+}
+
 $("close-receipt").onclick=closeReceipt;$("receipt-modal").addEventListener("click",e=>{if(e.target===$("receipt-modal"))closeReceipt();});$("download-receipt").onclick=downloadReceipt;$("share-receipt").onclick=shareReceipt;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("receipt-modal").hidden)closeReceipt();});$("add-group").onclick=addVariantGroup;$("login-button").onclick=async()=>{
   const u=prompt("Username admin:");
   const p=prompt("Password admin:");
