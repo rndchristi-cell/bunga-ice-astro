@@ -27,10 +27,29 @@ const namaToko = data.config?.toko || "Toko";
 <meta name="apple-mobile-web-app-capable" content="yes" />
   </head>
   <body>
-    <header class="site-header">
-  <img src="/bunga-ice-logo.png" alt={namaToko} class="site-logo" />
-  <h1>{namaToko}</h1>
+    
+<header class="site-header">
+  <div class="site-brand">
+    <img src="/bunga-ice-logo.png" alt={namaToko} class="site-logo" />
+    <h1>{namaToko}</h1>
+  </div>
+
+  <details class="info-menu">
+    <summary aria-label="Buka menu informasi">☰</summary>
+    <nav class="info-menu-panel">
+      <strong>Informasi</strong>
+      <a href="/info/cara-belanja/">Cara Belanja</a>
+      <a href="/info/faq/">FAQ</a>
+      <a href="/info/pembayaran/">Pembayaran</a>
+      <a href="/info/pengambilan-pengiriman/">Pengambilan & Pengiriman</a>
+      <a href="/info/syarat-ketentuan/">Syarat & Ketentuan</a>
+      <a href="/info/kebijakan-pembatalan/">Kebijakan Pembatalan</a>
+      <a href="/info/kebijakan-privasi/">Kebijakan Privasi</a>
+      <a href="https://wa.me/6283893344664" target="_blank">Hubungi Kami</a>
+    </nav>
+  </details>
 </header>
+
 
 <BannerSlider />
 
@@ -54,6 +73,22 @@ const namaToko = data.config?.toko || "Toko";
       {produkAktif.map((produk) => <ProductCard produk={produk} grupVarian={grupVarian} />)}
     </main>
     <p id="category-empty" class="category-empty" hidden>Tidak ada menu pada kategori ini.</p>
+
+<footer id="informasi" class="site-footer">
+  <strong>Informasi & Bantuan</strong>
+  <div class="footer-links">
+    <a href="/info/cara-belanja/">Cara Belanja</a>
+    <a href="/info/faq/">FAQ</a>
+    <a href="/info/pembayaran/">Pembayaran</a>
+    <a href="/info/pengambilan-pengiriman/">Pengambilan & Pengiriman</a>
+    <a href="/info/syarat-ketentuan/">Syarat & Ketentuan</a>
+    <a href="/info/kebijakan-pembatalan/">Kebijakan Pembatalan</a>
+    <a href="/info/kebijakan-privasi/">Kebijakan Privasi</a>
+    <a href="https://wa.me/6283893344664" target="_blank">Hubungi Kami</a>
+  </div>
+  <p>© Bunga Ice and Snack</p>
+</footer>
+
 
     <CartBar />
 
@@ -782,4 +817,99 @@ document.addEventListener("click", (event) => {
   }
   .lightbox-prev { left: 0.5rem; }
   .lightbox-next { right: 0.5rem; }
+
+.site-header {
+  justify-content: space-between;
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.site-brand h1 {
+  margin: 0;
+}
+
+.info-menu {
+  position: relative;
+}
+
+.info-menu summary {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-size: 1.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.info-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.info-menu-panel {
+  position: absolute;
+  z-index: 80;
+  top: 50px;
+  right: 0;
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: 0 8px 25px rgba(0,0,0,.15);
+}
+
+.info-menu-panel strong {
+  padding: 0.4rem 0.5rem;
+  color: var(--text-color);
+}
+
+.info-menu-panel a,
+.footer-links a {
+  padding: 0.5rem;
+  color: var(--text-color);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.info-menu-panel a:hover,
+.footer-links a:hover {
+  color: var(--accent);
+}
+
+.site-footer {
+  margin: 2rem 0 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.site-footer strong {
+  color: var(--text-color);
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.site-footer p {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
 </style>
