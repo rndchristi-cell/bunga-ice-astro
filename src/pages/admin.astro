@@ -5,7 +5,19 @@ import "../styles/theme.css";
 <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#ec1778" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="Admin Bunga Ice" /><link rel="manifest" href="/admin/admin.webmanifest" /><link rel="icon" type="image/png" sizes="192x192" href="/admin-pwa/admin-icon-192.png" /><link rel="apple-touch-icon" sizes="192x192" href="/admin-pwa/admin-icon-192.png" /><title>Admin Bunga Ice</title></head>
 <body>
 <main class="admin-shell">
-<header class="admin-header"><div><p class="eyebrow">BUNGA ICE AND SNACK</p><h1>Panel Admin</h1><p class="muted">Kelola menu, varian, foto, dan order dengan mudah.</p></div><button id="reload" class="secondary">Muat ulang</button></header>
+
+<header class="admin-header">
+  <div>
+    <p class="eyebrow">BUNGA ICE AND SNACK</p>
+    <h1>Panel Admin</h1>
+    <p class="muted">Kelola menu, varian, foto, dan order dengan mudah.</p>
+  </div>
+  <div class="admin-header-actions">
+    <button id="reload" class="secondary">Muat ulang</button>
+    <button id="logout" class="secondary" hidden>Logout</button>
+  </div>
+</header>
+
 <section id="login" class="panel"><h2>Login Admin</h2><p class="muted">Masukkan username dan password admin Worker.</p><button id="login-button" class="primary">Login dan buka dashboard</button></section>
 <section id="app" hidden>
 <nav class="tabs"><button class="tab active" data-tab="products">Produk</button><button class="tab" data-tab="variants">Varian</button><button class="tab" data-tab="orders">Order</button><button class="tab" data-tab="summary">Rekap</button><button class="tab" data-tab="settings">Toko</button></nav>
