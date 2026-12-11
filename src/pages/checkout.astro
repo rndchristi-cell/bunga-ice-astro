@@ -80,35 +80,42 @@ import "../styles/theme.css";
       </div>
     </main>
 
-    <div id="order-done" style="display:none;">
-      <p class="done-title">✅ Pesanan Dibuat!</p>
-      <p>Kode Pesanan kamu:</p>
-      <div class="order-code-row">
-     <div id="qris-payment-panel" class="card-section">
-  <h2>Scan QRIS untuk Membayar</h2>
+  
+<div id="order-done" style="display:none;">
+  <p class="done-title">✅ Pesanan Dibuat!</p>
 
-  <div class="qris-wrapper">
-    <div id="qris-code"></div>
+  <p>Kode Pesanan kamu:</p>
+
+  <div id="qris-payment-panel" class="card-section">
+    <h2>Scan QRIS untuk Membayar</h2>
+
+    <div class="qris-wrapper">
+      <div id="qris-code"></div>
+    </div>
+
+    <p>Total pembayaran:</p>
+    <h2 id="qris-amount">Rp0</h2>
+
+    <p id="qris-expiry" class="bayar-note"></p>
+    <p id="qris-status" class="bayar-note">
+      Menunggu pembayaran...
+    </p>
   </div>
 
-  <p>Total pembayaran:</p>
-  <h2 id="qris-amount">Rp0</h2>
+  <p id="payment-error" class="done-note" style="display:none;"></p>
 
-  <p id="qris-expiry" class="bayar-note"></p>
-  <p id="qris-status" class="bayar-note">
-    Menunggu pembayaran...
-  </p>
+  <div class="order-code-row">
+    <p class="order-code" id="order-code-display"></p>
+    <button id="btn-copy-kode" class="btn-copy">📋 Copy</button>
+  </div>
+
+  <a id="link-wa" href="#" target="_blank" class="btn-secondary-link">
+    📱 Konfirmasi via WhatsApp
+  </a>
+
+  <a href="/" class="btn-secondary-link">Kembali ke Beranda</a>
 </div>
-        <p id="payment-error" class="done-note" style="display:none;"></p>
-        <p class="order-code" id="order-code-display"></p>
-        <button id="btn-copy-kode" class="btn-copy">📋 Copy</button>
-      </div>
-      
-<a id="link-wa" href="#" target="_blank" class="btn-secondary-link">
-  📱 Konfirmasi via WhatsApp
-</a>
-      <a href="/" class="btn-secondary-link">Kembali ke Beranda</a>
-    </div>
+
 <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
       import { getCart, getCartTotal, clearCart } from "../lib/cart.js";
