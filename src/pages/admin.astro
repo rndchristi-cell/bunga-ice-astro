@@ -26,7 +26,7 @@ import "../styles/theme.css";
 <script>
 import html2canvas from "html2canvas";
 const API = "https://bunga-ice-worker.rendychristi.workers.dev";
-let auth=sessionStorage.getItem("bungaice_admin_auth")||"", products=[], categories=[], receiptContext=null;
+let auth=localStorage.getItem("bungaice_admin_auth")||"", products=[], categories=[], receiptContext=null;
 const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 function status(msg,error=false){const e=$("status");e.hidden=false;e.textContent=msg;e.className=`status ${error?"error":"success"}`;}
 async function req(path,opt={}){const r=await fetch(API+path,{...opt,headers:{Authorization:auth,...(opt.headers||{})}});if(r.status===401)throw Error("AUTH");const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(d.error||"Permintaan gagal");return d;}
