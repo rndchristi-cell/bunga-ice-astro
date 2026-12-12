@@ -116,32 +116,52 @@ async function loadAll(){
   }
 }
 
-$("close-receipt").onclick=closeReceipt;$("receipt-modal").addEventListener("click",e=>{if(e.target===$("receipt-modal"))closeReceipt();});$("download-receipt").onclick=downloadReceipt;$("share-receipt").onclick=shareReceipt;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("receipt-modal").hidden)closeReceipt();});$("add-group").onclick=addVariantGroup;$("login-button").onclick=async()=>{
-  const u=prompt("Username admin:");
-  const p=prompt("Password admin:");
-  if(!u||!p)return;
+$("close-receipt").onclick=closeReceipt;$("receipt-modal").addEventListener("click",e=>{if(e.target===$("receipt-modal"))closeReceipt();});$("download-receipt").onclick=downloadReceipt;$("share-receipt").onclick=shareReceipt;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("receipt-modal").hidden)closeReceipt();});$("add-group").onclick=addVariantGroup;
+$("login-form").onsubmit = async (event) => {
+  event.preventDefault();
 
-  try{
-    const response=await fetch(API+"/api/admin/login",{
-      method:"POST",
-      headers:{
-        "Authorization":`Basic ${btoa(`${u}:${p}`)}`
+  const u = $("login-username").value.trim();
+  const p = $("login-password").value;
+
+  if (!u || !p) return;
+
+  // Tutup keyboard HP setelah tombol login ditekan
+  $("login-username").blur();
+  $("login-password").blur();
+  $("login-button").blur();
+
+  $("login-button").disabled = true;
+  $("login-button").textContent = "Memeriksa login...";
+
+  try {
+    const response = await fetch(API + "/api/admin/login", {
+      method: "POST",
+      headers: {
+        "Authorization": `Basic ${btoa(`${u}:${p}`)}`
       }
     });
 
-    const data=await response.json();
+    const data = await response.json();
 
-    if(!response.ok||!data.success){
-      throw Error(data.error||"Login gagal");
+    if (!response.ok || !data.success) {
+      throw Error(data.error || "Login gagal");
     }
 
-    auth=`Bearer ${data.token}`;
-    localStorage.setItem("bungaice_admin_auth",auth);
+    auth = `Bearer ${data.token}`;
+    localStorage.setItem("bungaice_admin_auth", auth);
+
+    $("login-password").value = "";
+
     await loadAll();
-  }catch(error){
-    status(error.message||"Login gagal.",true);
+
+  } catch (error) {
+    status(error.message || "Login gagal.", true);
+  } finally {
+    $("login-button").disabled = false;
+    $("login-button").textContent = "Login dan buka dashboard";
   }
-};$("reload").onclick=loadAll;$("logout").onclick=async()=>{
+};
+ ;$("reload").onclick=loadAll;$("logout").onclick=async()=>{
   if(!confirm("Yakin ingin logout dari panel admin?"))return;
 
   try{
