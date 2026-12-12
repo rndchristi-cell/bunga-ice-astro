@@ -467,28 +467,37 @@ async function refreshLiveCatalog() {
 
       const carousel = card.querySelector(".photo-carousel");
 
-      if (carousel && photos.length) {
-        carousel.dataset.fotos = photos.join(",");
+if (photos.length) {
+  if (carousel) {
+    carousel.dataset.fotos = photos.join(",");
 
-        const track = carousel.querySelector(".photo-track");
-        if (track) {
-          track.innerHTML = photos.map((photo, i) => `
-            <img src="${escapeHtml(photo)}"
-              alt="${escapeHtml(product.nama)}"
-              loading="lazy"
-              class="photo-slide"
-              data-index="${i}"
-              style="display:block;width:100%;height:100%;object-fit:cover;flex:0 0 100%;" />
-          `).join("");
-        }
+    const track = carousel.querySelector(".photo-track");
+    if (track) {
+      track.innerHTML = photos.map((photo, i) => `
+        <img src="${escapeHtml(photo)}"
+          alt="${escapeHtml(product.nama)}"
+          loading="lazy"
+          class="photo-slide"
+          data-index="${i}"
+          style="display:block;width:100%;height:100%;object-fit:cover;flex:0 0 100%;" />
+      `).join("");
+    }
 
-                const dots = carousel.querySelector(".photo-dots");
-        if (dots) {
-          dots.innerHTML = photos.length > 1
-            ? photos.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}"></span>`).join("")
-            : "";
-        }
-      }
+    const dots = carousel.querySelector(".photo-dots");
+    if (dots) {
+      dots.innerHTML = photos.length > 1
+        ? photos.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}"></span>`).join("")
+        : "";
+    }
+  }
+} else {
+  if (carousel) {
+    const noPhoto = document.createElement("div");
+    noPhoto.className = "no-photo";
+    noPhoto.textContent = "Foto belum ada";
+    carousel.replaceWith(noPhoto);
+  }
+}
 
       syncProductAvailability(card, product.tersedia);
     }
