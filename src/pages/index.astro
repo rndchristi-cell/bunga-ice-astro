@@ -591,9 +591,11 @@ document.addEventListener("click", (event) => {
   if (!btn) return;
 
   const card = btn.closest(".product-card");
-  if (!card) return;
+if (!card) return;
 
-  const produkId = card.dataset.id;
+if (btn.disabled) return;
+
+const produkId = card.dataset.id;
   const namaProduk = btn.dataset.nama;
   const hargaDasar = Number(card.dataset.harga);
   const foto = card.dataset.foto || "";
@@ -780,6 +782,24 @@ document.addEventListener("click", (event) => {
   font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
+}
+.product-list .product-card .btn-order:disabled {
+  background: #9e9e9e;
+  color: #fff;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.stock-badge {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 0.25rem 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  background: #b3261e;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 /* Jelajahi menu: gaya kontrol pilihan varian */
