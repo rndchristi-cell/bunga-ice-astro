@@ -249,6 +249,32 @@ function renderCategoryFilter(products) {
 
         selects.forEach((select) => select.addEventListener("change", updateHargaTampil));
       });
+
+
+function syncProductAvailability(card, tersedia) {
+  const button = card.querySelector(".btn-order");
+  if (!button) return;
+
+  const habis = tersedia === false;
+
+  button.disabled = habis;
+  button.textContent = habis ? "STOK HABIS" : "+ Keranjang";
+  button.setAttribute("aria-disabled", String(habis));
+
+  let badge = card.querySelector(".stock-badge");
+
+  if (habis) {
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "stock-badge";
+      card.querySelector("h3")?.after(badge);
+    }
+    badge.textContent = "HABIS";
+  } else if (badge) {
+    badge.remove();
+  }
+}
+
       
 async function refreshLiveCatalog() {
   const catalogUrl = import.meta.env.PUBLIC_CATALOG_URL;
@@ -359,7 +385,7 @@ async function refreshLiveCatalog() {
         `;
 
         document.querySelector(".product-list")?.appendChild(card);
-
+        syncProductAvailability(card, product.tersedia);
         // Aktifkan perubahan harga varian.
         card.querySelectorAll(".variant-select").forEach(select => {
           select.addEventListener("change", () => {
