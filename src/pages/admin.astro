@@ -6,7 +6,26 @@ import "../styles/theme.css";
 <body>
 <main class="admin-shell">
 <header class="admin-header"><div><p class="eyebrow">BUNGA ICE AND SNACK</p><h1>Panel Admin</h1><p class="muted">Kelola menu, varian, foto, dan order dengan mudah.</p></div><div class="header-actions"><button id="reload" class="secondary">Muat ulang</button><button id="logout" class="secondary" hidden>Logout</button></div></header>
-<section id="login" class="panel"><h2>Login Admin</h2><p class="muted">Masukkan username dan password admin Worker.</p><button id="login-button" class="primary">Login dan buka dashboard</button></section>
+<section id="login" class="panel">
+  <h2>Login Admin</h2>
+  <p class="muted">Masukkan username dan password admin Worker.</p>
+
+  <form id="login-form">
+    <label>
+      Username
+      <input id="login-username" type="text" autocomplete="username" required />
+    </label>
+
+    <label>
+      Password
+      <input id="login-password" type="password" autocomplete="current-password" required />
+    </label>
+
+    <button id="login-button" type="submit" class="primary">
+      Login dan buka dashboard
+    </button>
+  </form>
+</section>
 <section id="app" hidden>
 <nav class="tabs"><button class="tab active" data-tab="products">Produk</button><button class="tab" data-tab="variants">Varian</button><button class="tab" data-tab="orders">Order</button><button class="tab" data-tab="summary">Rekap</button><button class="tab" data-tab="settings">Toko</button></nav>
 <section id="status" class="status" hidden></section>
