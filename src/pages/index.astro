@@ -259,8 +259,14 @@ function syncProductAvailability(card, tersedia) {
   card.classList.toggle("is-sold-out", habis);
 
   button.disabled = habis;
-  button.textContent = habis ? "STOK HABIS" : "+ Keranjang";
-  button.setAttribute("aria-disabled", String(habis));
+button.textContent = habis ? "STOK HABIS" : "+ Keranjang";
+button.setAttribute("aria-disabled", String(habis));
+
+button.style.backgroundColor = habis ? "#d32f2f" : "";
+button.style.color = habis ? "#ffffff" : "";
+
+card.style.backgroundColor = habis ? "#f0f0f0" : "";
+card.style.opacity = habis ? "0.9" : "";
 
   let badge = card.querySelector(".stock-badge");
 
