@@ -41,7 +41,15 @@ import "../styles/theme.css";
   <div class="receipt-dialog" role="dialog" aria-modal="true" aria-labelledby="receipt-dialog-title">
     <div class="receipt-dialog-head"><div><p class="section-kicker">DOKUMEN PESANAN</p><h2 id="receipt-dialog-title">Struk digital</h2></div><button type="button" id="close-receipt" class="receipt-close" aria-label="Tutup struk">×</button></div>
     <div id="receipt-content"></div>
-    <div class="receipt-actions"><button type="button" class="secondary" id="download-receipt">Simpan gambar</button><button type="button" class="primary" id="share-receipt">Bagikan struk</button></div>
+    <div class="receipt-actions">
+  <select id="receipt-paper-size" aria-label="Ukuran kertas">
+    <option value="58">Thermal 58 mm</option>
+    <option value="80">Thermal 80 mm</option>
+  </select>
+  <button type="button" class="secondary" id="print-receipt">Cetak struk</button>
+  <button type="button" class="secondary" id="download-receipt">Simpan gambar</button>
+  <button type="button" class="primary" id="share-receipt">Bagikan struk</button>
+</div>
   </div>
 </div>
 	</section></main>
