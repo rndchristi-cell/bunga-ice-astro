@@ -475,16 +475,18 @@ async function refreshLiveCatalog() {
           `).join("");
         }
 
-        const dots = carousel.querySelector(".photo-dots");
+                const dots = carousel.querySelector(".photo-dots");
         if (dots) {
           dots.innerHTML = photos.length > 1
             ? photos.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}"></span>`).join("")
             : "";
         }
       }
+
+      syncProductAvailability(card, product.tersedia);
     }
 
-    applyCategoryFilter();
+    applyCategoryFilter(); PL
 
   } catch (error) {
     console.warn("Katalog live gagal dimuat", error);
