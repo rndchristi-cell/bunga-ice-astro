@@ -298,7 +298,8 @@ async function refreshLiveCatalog() {
     const data = await response.json();
     const variantsByProduct = data.varian || {};
     const products = data.produk || [];
-
+    
+const liveProductIds = new Set(products.map(p => String(p.id)));
     renderCategoryFilter(products);
 
     for (const product of products) {
@@ -501,7 +502,12 @@ if (photos.length) {
 
       syncProductAvailability(card, product.tersedia);
     }
-
+    // Hapus produk yang sudah disembunyikan dari katalog.
+    document.querySelectorAll(".product-card[data-id]").forEach(card => {
+      if (!liveProductIds.has(String(card.dataset.id))) {
+        card.remove();
+      }
+    });
     applyCategoryFilter(); PL
 
   } catch (error) {
